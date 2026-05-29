@@ -34,3 +34,6 @@ beautifulsoup4
 # Evaluation
 deepeval
 ollama
+
+streamlit
+pandas
