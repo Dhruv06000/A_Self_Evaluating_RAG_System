@@ -15,6 +15,7 @@ from deepeval.test_case import LLMTestCase
 
 from src.evaluation.eval_config import get_judge, METRIC_THRESHOLDS, EVAL_SETTINGS
 from src.evaluation.metrics import build_metrics
+from src.evaluation.deterministic_metrics import calculate_deterministic_metrics
 from src.retrieval.retriever import BasicRAG
 
 
@@ -105,6 +106,8 @@ def print_summary(all_results: list) -> dict:
         "FaithfulnessMetric",
         "ContextualPrecisionMetric",
         "ContextualRecallMetric",
+        "f1_score",
+        "exact_match"
     ]
 
     category_scores = {}
@@ -249,8 +252,13 @@ def main():
             retrieval_context=rag_result["contexts"],
         )
 
-        print("\n  Scoring...")
+        print("\n  Scoring (DeepEval)...")
         scores = score_test_case(test_case, metrics)
+
+        print("  Scoring (Deterministic)...")
+        det_metrics = calculate_deterministic_metrics(rag_result["answer"], q_data["ground_truth"])
+        for k, v in det_metrics.items():
+            scores[k] = {"score": v, "passed": v >= 0.5, "reason": "Deterministic metric"}
 
         all_results.append(
             {
